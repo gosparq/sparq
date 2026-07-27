@@ -1502,10 +1502,140 @@ body:has(.shell) {
     z-index: 100;
 }
 
+/* ── SUITE APP SWITCHER (3x3 dot grid in header) ── */
+/* The trigger glyph is drawn in CSS: a 3x3 grid of dots in an 18px box
+   (6px cells). FontAwesome Free has no 9-dot icon, and currentColor means
+   the dots follow the button's hover and dark-mode colors for free. */
+.app-switcher-dots {
+    /* Explicit display: width/height don't apply to inline elements, so this
+       must not depend on the parent blockifying it as a flex item. */
+    display: block;
+    width: 18px;
+    height: 18px;
+    background-image: radial-gradient(currentColor 1.55px, transparent 1.65px);
+    background-size: 6px 6px;
+    background-position: center;
+}
+
+.app-switcher-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 288px;
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-200);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    padding: 10px;
+    z-index: 100;
+}
+
+.app-switcher-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-gray-500);
+    padding: 2px 6px 8px;
+}
+
+.app-switcher-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.app-switcher-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 4px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.app-switcher-tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--color-gray-100);
+    color: var(--color-gray-600);
+    font-size: 1rem;
+}
+
+.app-switcher-tile-name {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-gray-700);
+    line-height: 1.2;
+}
+
+/* Shipped tiles are interactive; the current product carries the accent. */
+a.app-switcher-tile:hover {
+    background: var(--color-gray-100);
+}
+
+a.app-switcher-tile:hover .app-switcher-tile-icon {
+    background: var(--color-primary-lightest);
+    color: var(--color-primary);
+}
+
+.app-switcher-tile.is-core .app-switcher-tile-icon {
+    background: var(--color-primary-lightest);
+    color: var(--color-primary);
+}
+
+/* Unreleased tiles are inert — no pointer, no hover affordance. */
+.app-switcher-tile.is-soon {
+    cursor: default;
+}
+
+.app-switcher-tile.is-soon .app-switcher-tile-icon,
+.app-switcher-tile.is-soon .app-switcher-tile-name {
+    opacity: 0.45;
+}
+
+.app-switcher-soon {
+    font-size: 0.5625rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-gray-500);
+    background: var(--color-gray-100);
+    border: 1px solid var(--color-gray-200);
+    border-radius: 999px;
+    padding: 0 5px;
+    line-height: 1.4;
+}
+
 /* ── DARK MODE ── */
 body.dark .content-header {
     background: #18181b;
     border-bottom-color: #27272a;
+}
+
+body.dark .app-switcher-panel {
+    background: #18181b;
+    border-color: #27272a;
+}
+
+body.dark .app-switcher-tile-icon {
+    background: #27272a;
+}
+
+body.dark a.app-switcher-tile:hover {
+    background: #27272a;
+}
+
+body.dark .app-switcher-soon {
+    background: #27272a;
+    border-color: #3f3f46;
 }
 
 body.dark .content-header-ts-btn {

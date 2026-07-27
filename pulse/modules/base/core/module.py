@@ -28,6 +28,23 @@ class CoreModule:
         return [(blueprint, ""), (oauth_blueprint, "/auth/oauth")]
 
     @hookimpl
+    def init_database(self) -> None:
+        """Seed default data owned by core.
+
+        Currently seeds the suite app catalog rows so the MSA console has
+        concrete state to toggle. Reads degrade gracefully to catalog defaults
+        if this never runs, so failures are logged rather than fatal.
+        """
+        try:
+            from .models.suite_app import SuiteAppSetting
+
+            SuiteAppSetting.create_sample_data()
+        except Exception as e:
+            import logging
+
+            logging.getLogger(__name__).error(f"Suite app seed error: {e}")
+
+    @hookimpl
     def register_ai_tools(self, registry):
         """Register AI tools for contact operations."""
         from .tools import create_contact, search_contacts, update_contact

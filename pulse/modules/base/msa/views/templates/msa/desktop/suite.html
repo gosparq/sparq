@@ -1,0 +1,81 @@
+{% extends "msa/desktop/_base.html" %}
+
+{% block title %}{{ _("Suite Apps") }} - MSA{% endblock %}
+
+{% block head %}
+<script nonce="{{ csp_nonce }}" defer src="{{ url_for('static', filename='vendor/js/alpine.min.js') }}"></script>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('msa_bp.dashboard') }}">{{ _("Dashboard") }}</a>
+<span class="sep">/</span>
+<span class="current">{{ _("Suite Apps") }}</span>
+{% endblock %}
+
+{% block content %}
+{% set status_labels = {
+    "active": _("Active"),
+    "planned": _("Planned"),
+    "future": _("Future"),
+} %}
+
+<div class="msa-flash msa-flash-info">
+    <i class="fas fa-circle-info"></i>
+    {{ _("Controls which sparQ products appear in the app switcher for every user on this instance. Disabled products are hidden entirely.") }}
+</div>
+
+<div class="msa-card" x-data>
+    <div class="msa-card-header">
+        <span class="msa-card-title">{{ _("sparQ Suite") }}</span>
+        <span class="msa-text-dim" style="font-size:12px;">
+            {{ _("%(enabled)s of %(total)s enabled") % {"enabled": enabled_count, "total": suite_apps|length} }}
+        </span>
+    </div>
+    <table class="msa-table">
+        <thead>
+            <tr>
+                <th>{{ _("Product") }}</th>
+                <th>{{ _("Description") }}</th>
+                <th>{{ _("Stage") }}</th>
+                <th>{{ _("In Suite") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in suite_apps %}
+            <tr>
+                <td style="font-weight:500;">
+                    <i class="{{ app.icon_class }} msa-text-dim" style="width:16px;"></i>
+                    sparQ {{ app.name }}
+                </td>
+                <td class="dim">{{ _(app.tagline) }}</td>
+                <td>
+                    <span class="msa-badge {{ 'msa-badge-active' if app.status == 'active' else 'msa-badge-plan' }}">
+                        {{ status_labels.get(app.status, app.status) }}
+                    </span>
+                </td>
+                <td>
+                    {% if app.is_core %}
+                    {# Core product — this installation *is* Pulse, so it can never be removed. #}
+                    <span class="msa-badge msa-badge-active">
+                        <i class="fas fa-lock"></i> {{ _("Included") }}
+                    </span>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('msa_bp.suite_app_toggle', app_key=app.key) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label class="msa-toggle" title="{{ _('Show in the app switcher') }}">
+                            <input type="checkbox"
+                                   name="enabled"
+                                   value="1"
+                                   {{ 'checked' if app.enabled }}
+                                   @change="$el.form.requestSubmit()">
+                            <span class="msa-toggle-track"></span>
+                        </label>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

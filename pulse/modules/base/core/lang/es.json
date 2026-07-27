@@ -759,6 +759,14 @@
     "Services": "Servicios",
     "secure.": "seguro.",
     "there.": "listo.",
+    "sparQ apps": "Aplicaciones de sparQ",
+    "sparQ suite": "Suite sparQ",
+    "Tactical project management, derived from GitHub.": "Gestión táctica de proyectos, derivada de GitHub.",
+    "DORA, SPACE, DevEx, and AI-adoption signals.": "Señales de DORA, SPACE, DevEx y adopción de IA.",
+    "Services, owners, APIs, and docs auto-built from GitHub.": "Servicios, responsables, API y documentación generados automáticamente desde GitHub.",
+    "Organizational memory. Why a decision was made, who owns what.": "Memoria organizativa. Por qué se tomó una decisión y quién es responsable de qué.",
+    "New-hire ramp auto-generated from the service catalog.": "Incorporación de nuevos empleados generada automáticamente desde el catálogo de servicios.",
+    "Incidents, runbooks, and engineering scorecards.": "Incidentes, guías operativas y cuadros de mando de ingeniería.",
 
     "_meta": {
         "date_formats": {

@@ -1,0 +1,54 @@
+{# sparQ suite app switcher — 3x3 dot grid button in the content header #}
+{# Sits between the presence cluster and the user avatar. Products come from  #}
+{# `header_suite_apps` (inject_suite_apps), already filtered to those the MSA #}
+{# has enabled for this installation. Unreleased products render as inert     #}
+{# tiles with no href.                                                       #}
+
+{% if header_suite_apps %}
+<div x-data="{ appsOpen: false }"
+     style="position:relative;"
+     @keydown.escape.window="appsOpen = false">
+    <button type="button"
+            class="content-header-icon-btn"
+            :class="{ 'active': appsOpen }"
+            @click="appsOpen = !appsOpen"
+            @click.outside="appsOpen = false"
+            :aria-expanded="appsOpen ? 'true' : 'false'"
+            title="{{ _('sparQ apps') }}"
+            aria-label="{{ _('sparQ apps') }}">
+        {# 3x3 dot grid, drawn in CSS — FontAwesome Free has no 9-dot glyph.
+           Uses currentColor so hover and dark mode inherit automatically. #}
+        <span class="app-switcher-dots" aria-hidden="true"></span>
+    </button>
+
+    <div class="app-switcher-panel"
+         x-show="appsOpen"
+         x-cloak
+         x-transition.opacity.duration.150ms
+         aria-label="{{ _('sparQ apps') }}">
+        <div class="app-switcher-label">{{ _("sparQ suite") }}</div>
+
+        <div class="app-switcher-grid">
+            {% for app in header_suite_apps %}
+            {% if app.is_available %}
+            <a href="{{ url_for(app.url_endpoint) }}"
+               class="app-switcher-tile{% if app.is_core %} is-core{% endif %}"
+               title="{{ _(app.tagline) }}"
+               @click="appsOpen = false">
+                <span class="app-switcher-tile-icon"><i class="{{ app.icon_class }}"></i></span>
+                <span class="app-switcher-tile-name">{{ app.name }}</span>
+            </a>
+            {% else %}
+            <div class="app-switcher-tile is-soon"
+                 aria-disabled="true"
+                 title="{{ _(app.tagline) }}">
+                <span class="app-switcher-tile-icon"><i class="{{ app.icon_class }}"></i></span>
+                <span class="app-switcher-tile-name">{{ app.name }}</span>
+                <span class="app-switcher-soon">{{ _("Soon") }}</span>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}

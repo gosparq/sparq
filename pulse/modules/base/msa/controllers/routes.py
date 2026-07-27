@@ -493,6 +493,50 @@ def email_send_test() -> ResponseReturnValue:
     )
 
 
+# ---------- Suite Apps ----------
+
+
+@blueprint.route("/suite")
+@msa_required
+def suite_config() -> ResponseReturnValue:
+    """Suite composition for this installation — which products are offered."""
+    from modules.base.core.models.suite_app import SuiteAppSetting
+
+    return render_template(
+        "msa/desktop/suite.html",
+        suite_apps=SuiteAppSetting.get_catalog_for_display(),
+        enabled_count=SuiteAppSetting.get_enabled_count(),
+    )
+
+
+@blueprint.route("/suite/<app_key>/toggle", methods=["POST"])
+@msa_required
+def suite_app_toggle(app_key: str) -> ResponseReturnValue:
+    """Enable or disable one suite product for this installation.
+
+    Args:
+        app_key: Suite app key from the catalog.
+
+    Returns:
+        Redirect back to the suite configuration page.
+    """
+    from modules.base.core.models.suite_app import SuiteAppSetting, get_suite_app
+
+    enabled = request.form.get("enabled") == "1"
+
+    try:
+        SuiteAppSetting.set_enabled(app_key, enabled)
+    except ValueError as e:
+        flash(str(e), "error")
+        return redirect(url_for("msa_bp.suite_config"))
+
+    definition = get_suite_app(app_key)
+    name = definition.name if definition else app_key
+    message = _("%(name)s enabled.") if enabled else _("%(name)s disabled.")
+    flash(message % {"name": name}, "success")
+    return redirect(url_for("msa_bp.suite_config"))
+
+
 # ---------- Transparent Login ----------
 
 

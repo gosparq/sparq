@@ -41,6 +41,10 @@
                    class="msa-nav-item {% if '/msa/email' in request.path %}active{% endif %}">
                     <i class="fas fa-envelope"></i> {{ _("Email") }}
                 </a>
+                <a href="{{ url_for('msa_bp.suite_config') }}"
+                   class="msa-nav-item {% if '/msa/suite' in request.path %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> {{ _("Suite Apps") }}
+                </a>
             </div>
 
             <div class="msa-nav-section">
