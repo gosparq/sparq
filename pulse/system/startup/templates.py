@@ -9,6 +9,7 @@
 # Registers Jinja2 filters, globals, and context processors.
 # -----------------------------------------------------------------------------
 
+import logging
 from typing import Any
 
 from flask import Flask, g
@@ -16,6 +17,12 @@ from flask_login import current_user
 from markupsafe import Markup
 
 from system.auth.current_member import current_member as _current_member
+
+logger = logging.getLogger(__name__)
+
+# The suite-app switcher renders on every authenticated page, so a persistent
+# failure would otherwise emit one warning per request. Warn once per process.
+_suite_apps_warning_emitted = False
 
 
 def nl2br(value: str | None) -> Markup:
@@ -638,6 +645,32 @@ def register_context_processors(app: Flask) -> None:
 
             return {"header_dm_unread_count": DMThread.get_total_unread_count(member.id)}
         except Exception:
+            return {}
+
+    @app.context_processor
+    def inject_suite_apps() -> dict[str, Any]:
+        """Inject the enabled suite products for the header app switcher.
+
+        One SELECT, memoized on `g` by the model, so the switcher costs a
+        single query per page render regardless of how often it is read.
+        Named with the `header_` prefix to match the sibling header processors
+        and to avoid colliding with the MSA console's own `suite_apps`.
+        """
+        global _suite_apps_warning_emitted
+
+        if not current_user.is_authenticated:
+            return {}
+        try:
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            return {"header_suite_apps": SuiteAppSetting.get_switcher_apps()}
+        except Exception:
+            # Fail soft — a broken switcher must never 500 the whole shell — but
+            # not silently. Swallowing this is what let a schema mismatch present
+            # as the switcher quietly vanishing instead of as an error.
+            if not _suite_apps_warning_emitted:
+                _suite_apps_warning_emitted = True
+                logger.warning("suite_app_switcher_unavailable", exc_info=True)
             return {}
 
     @app.context_processor

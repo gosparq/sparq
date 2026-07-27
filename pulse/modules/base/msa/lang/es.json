@@ -56,5 +56,19 @@
     "View details": "Ver detalles",
     "Yes": "Sí",
     "No": "No",
-    "total": "total"
+    "total": "total",
+    "Suite Apps": "Aplicaciones de la suite",
+    "sparQ Suite": "Suite sparQ",
+    "Controls which sparQ products appear in the app switcher for every user on this instance. Disabled products are hidden entirely.": "Controla qué productos de sparQ aparecen en el selector de aplicaciones para todos los usuarios de esta instancia. Los productos desactivados se ocultan por completo.",
+    "Product": "Producto",
+    "Description": "Descripción",
+    "Stage": "Etapa",
+    "In Suite": "En la suite",
+    "Planned": "Planificado",
+    "Future": "Futuro",
+    "Included": "Incluido",
+    "Show in the app switcher": "Mostrar en el selector de aplicaciones",
+    "%(name)s enabled.": "%(name)s activado.",
+    "%(name)s disabled.": "%(name)s desactivado.",
+    "%(enabled)s of %(total)s enabled": "%(enabled)s de %(total)s activados"
 }

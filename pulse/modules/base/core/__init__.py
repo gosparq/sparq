@@ -56,6 +56,7 @@ from .models.auth_settings import AuthSettings
 from .models.push_subscription import PushSubscription
 from .models.pending_signup import PendingSignup
 from .models.organization_invitation import OrganizationInvitation
+from .models.suite_app import SuiteAppSetting
 
 # Create module instance
 # Routes are registered via the get_routes() hook in module.py
@@ -78,4 +79,5 @@ __all__ = [
     "PushSubscription",
     "PendingSignup",
     "OrganizationInvitation",
+    "SuiteAppSetting",
 ]

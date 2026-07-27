@@ -166,6 +166,126 @@ class TestMsaEmailRoutes:
 
 
 @pytest.mark.integration
+class TestMsaSuiteRoutes:
+    """Tests for MSA suite-app configuration routes."""
+
+    def _msa_client(self, app):
+        """Return a test client with MSA session authenticated."""
+        client = app.test_client()
+        with client.session_transaction() as sess:
+            sess["msa_authenticated"] = True
+        return client
+
+    def test_suite_page_redirects_unauthenticated(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            client = app_with_sample_data.test_client()
+            resp = client.get("/msa/suite")
+            assert resp.status_code in (302, 404)
+
+    def test_suite_page_lists_every_product(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SUITE_APPS
+
+            client = self._msa_client(app_with_sample_data)
+            resp = client.get("/msa/suite")
+            assert resp.status_code == 200
+            for definition in SUITE_APPS:
+                assert definition.name.encode() in resp.data
+
+    def test_suite_page_locks_core_product(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            client = self._msa_client(app_with_sample_data)
+            resp = client.get("/msa/suite")
+            assert resp.status_code == 200
+            # Pulse has no toggle form — only the other five do.
+            assert b"/msa/suite/pulse/toggle" not in resp.data
+            assert b"/msa/suite/metrics/toggle" in resp.data
+
+    def test_toggle_disables_product(self, app_with_sample_data):
+        """An unchecked checkbox submits no field at all — that means disable."""
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            client = self._msa_client(app_with_sample_data)
+            resp = client.post(
+                "/msa/suite/stage/toggle", data={}, follow_redirects=True,
+            )
+            assert resp.status_code == 200
+            SuiteAppSetting.invalidate_cache()
+            assert SuiteAppSetting.is_enabled_key("stage") is False
+
+    def test_toggle_re_enables_product(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            client = self._msa_client(app_with_sample_data)
+            client.post("/msa/suite/metrics/toggle", data={})
+            resp = client.post(
+                "/msa/suite/metrics/toggle", data={"enabled": "1"},
+                follow_redirects=True,
+            )
+            assert resp.status_code == 200
+            SuiteAppSetting.invalidate_cache()
+            assert SuiteAppSetting.is_enabled_key("metrics") is True
+
+    def test_toggle_rejects_unknown_key(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            client = self._msa_client(app_with_sample_data)
+            resp = client.post(
+                "/msa/suite/bogus/toggle", data={"enabled": "1"},
+                follow_redirects=True,
+            )
+            assert resp.status_code == 200
+            assert b"Unknown suite app" in resp.data
+
+    def test_toggle_rejects_disabling_core_product(self, app_with_sample_data):
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            client = self._msa_client(app_with_sample_data)
+            resp = client.post(
+                "/msa/suite/pulse/toggle", data={}, follow_redirects=True,
+            )
+            assert resp.status_code == 200
+            assert b"core app" in resp.data
+            SuiteAppSetting.invalidate_cache()
+            assert SuiteAppSetting.is_enabled_key("pulse") is True
+
+    def test_toggle_is_csrf_protected(self, app_with_sample_data):
+        """A tokenless POST must be rejected once CSRF checking is active.
+
+        The suite ordinarily runs with WTF_CSRF_ENABLED False, so without this
+        test a future change exempting /msa/ from CSRF would pass unnoticed.
+        """
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            app_with_sample_data.config["WTF_CSRF_ENABLED"] = True
+            try:
+                client = self._msa_client(app_with_sample_data)
+                resp = client.post("/msa/suite/knowledge/toggle", data={})
+                assert resp.status_code == 403
+            finally:
+                app_with_sample_data.config["WTF_CSRF_ENABLED"] = False
+
+            SuiteAppSetting.invalidate_cache()
+            assert SuiteAppSetting.is_enabled_key("knowledge") is True
+
+    def test_toggle_requires_authentication(self, app_with_sample_data):
+        """An unauthenticated POST must not change state."""
+        with app_with_sample_data.app_context():
+            from modules.base.core.models.suite_app import SuiteAppSetting
+
+            assert SuiteAppSetting.is_enabled_key("signals") is True
+            client = app_with_sample_data.test_client()
+            # Empty body is the "disable" payload — it must be ignored.
+            resp = client.post("/msa/suite/signals/toggle", data={})
+            assert resp.status_code in (302, 404)
+            SuiteAppSetting.invalidate_cache()
+            assert SuiteAppSetting.is_enabled_key("signals") is True
+
+
+@pytest.mark.integration
 class TestMsaDisabled:
     """MSA routes are disabled (404) when MSA_USER / MSA_PASS are not set."""
 

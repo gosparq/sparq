@@ -58,6 +58,11 @@
         </div>
         {% endif %}
 
+        {# sparQ suite app switcher — sits between the clock and the avatar #}
+        {% if current_user.is_authenticated %}
+        {% include 'core/desktop/partials/_app_switcher.html' %}
+        {% endif %}
+
         {# User avatar dropdown — minimal top-right per spec §9.5:                #}
         {#   user info + switch organization (2+ orgs) + organization settings   #}
         {#   (org admins only) + account & preferences + log out.                #}
