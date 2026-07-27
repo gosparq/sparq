@@ -1911,8 +1911,12 @@ def _task_after_update(mapper, connection, target: Task) -> None:
     Sync-relevant fields: workflow_status, urgency_tier, assignee_id.
     """
     try:
+        from flask import current_app, has_app_context
         from sqlalchemy import inspect as sa_inspect
         from system.background import submit_task
+
+        if has_app_context() and current_app.config.get("TESTING"):
+            return
 
         try:
             from modules.integrations.github.sync import (
